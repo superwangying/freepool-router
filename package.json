@@ -1,0 +1,22 @@
+{
+  "name": "freepool-router",
+  "version": "0.1.0",
+  "description": "FreePool Router — 极简免费模型池中转路由：聚合方舟/百炼/智谱/硅基免费额度，统一 OpenAI 兼容端点，择优路由 + 快速替补，绝不付费调用",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc && node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "engines": {
+    "node": ">=23.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

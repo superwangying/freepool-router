@@ -1,0 +1,12 @@
+# 运行时数据（含 master.key / localKey / 加密密钥库 / 台账）——绝不进 git
+data/
+
+# 构建产物与依赖
+node_modules/
+dist/
+
+# 验证截图与临时产物
+.screenshots/
+
+# 交接压缩包
+*.zip

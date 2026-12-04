@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreePool Router — 极简免费模型池中转路由插件 · 调研综述与 PRD</title>
+<style>
+  :root{--ink:#1a2233;--sub:#5a6478;--line:#e3e7ef;--bg:#f7f8fb;--card:#fff;--pri:#2b5cff;--ok:#0a7d4f;--warn:#a15c00;--bad:#b3261e;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.75;font-size:15px}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 28px 80px}
+  header.hero{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px}
+  .hero h1{font-size:28px;margin:0 0 6px}
+  .hero .tag{color:var(--sub);font-size:13px}
+  h2{font-size:21px;margin-top:48px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin-top:28px}
+  h4{font-size:15px;margin-top:20px}
+  table{border-collapse:collapse;width:100%;margin:14px 0;background:var(--card);font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eef1f7}
+  tr:nth-child(even) td{background:#fafbfd}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0}
+  .kv{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}
+  .kv div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:180px;flex:1}
+  .kv b{display:block;font-size:12px;color:var(--sub);font-weight:600}
+  .pill{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:600;margin-right:6px}
+  .p0{background:#e4ecff;color:#2b5cff}.p1{background:#e8f6ee;color:#0a7d4f}.tbd{background:#fff1d9;color:#a15c00}.as{background:#f0e8ff;color:#5b2ca8}
+  sup.c{color:var(--pri);font-weight:600;font-size:11px;cursor:pointer}
+  code{background:#eef1f7;border-radius:4px;padding:1px 5px;font-size:12.5px;font-family:Consolas,monospace}
+  .fr{border-left:4px solid var(--pri);padding:14px 18px;background:var(--card);border-radius:0 8px 8px 0;margin:16px 0}
+  .fr h4{margin:0 0 8px}
+  .fr .meta{font-size:12.5px;color:var(--sub)}
+  .note{background:#fff8e6;border:1px solid #f0d68a;border-radius:8px;padding:10px 14px;font-size:13.5px}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+  ol.refs{font-size:13px;padding-left:22px}
+  ol.refs li{margin-bottom:5px;word-break:break-all}
+  ol.refs a{color:var(--pri);text-decoration:none}
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 22px;font-size:14px}
+  .toc a{color:var(--ink);text-decoration:none}
+  .toc li{margin:4px 0}
+  .lead{font-size:16px;color:#333c52}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>FreePool Router <span style="font-size:16px;color:var(--sub)">（暂名）</span></h1>
+  <div class="tag">极简 · 易用 · 极小占用的插件式免费模型池中转路由 —— 调研综述 + 产品需求文档（PRD） · 2026-12-02 · 内部评审稿</div>
+</header>
+
+<nav class="toc">
+  <b>目录</b>
+  <ol>
+    <li><a href="#research">调研结论：先回答三个问题</a>（现成产品 / 可复用组件 / 可借鉴点）</li>
+    <li><a href="#policy">免费池政策事实底账（火山方舟 / 百炼 / 智谱 / 硅基流动）</a></li>
+    <li><a href="#prd">PRD 主体</a>（契约 → 范围 → 模型 → 功能需求 → 共享规则 → 假设与开放问题）</li>
+    <li><a href="#refs">参考来源</a></li>
+  </ol>
+</nav>
+
+<h2 id="research">一、调研结论：先回答三个问题</h2>
+<p class="lead">调研覆盖 GitHub / Gitee 生态（one-api、new-api、FreeLLMAPI、gpt-load、LiteLLM、Portkey、OmniRoute、freelm）、掘金、知乎、腾讯云开发者社区、36氪、头条/产品经理社区、PyPI/npm、Reddit 及免费额度导航站（赛博鸡蛋、Token 羊毛党、iGetoken、AIHOT）。核心结论：<b>“聚合免费池 + 择优路由 + 故障替补”这件事已被充分验证，但没有任何一个现有产品同时做到“极简插件形态 + 只用免费额度（绝不扣费）+ 优质模型准入”这三点</b>——这是本产品的差异化空档。</p>
+
+<h3>1.1 问题一：有没有现成的同类产品？</h3>
+<p>有，且形态分三类。但没有一个是“插件式、极小占用、免费额度专用”的定位：</p>
+<table>
+  <tr><th>产品</th><th>形态与定位</th><th>免费池聚合</th><th>故障切换 / 择优</th><th>与本项目诉求的差距</th></tr>
+  <tr><td><b>FreeLLMAPI</b><sup class="c">[16][17][18][20]</sup></td><td>自托管 Docker 网关，25k–36k stars，MIT<sup class="c">[4][19]</sup></td><td>聚合 34 家免费 LLM 提供方、635 个免费端点、474 个模型系族，月均路由约 74 亿 token<sup class="c">[16][17][18]</sup></td><td>6 种路由策略；429/5xx 自动切换下一提供方；每 key RPM/RPD/TPM/TPD 跟踪<sup class="c">[20][19]</sup></td><td>功能最接近，但它是“全功能网关”：Docker 部署、面板较重，非插件式，占用不极简；不区分模型优劣</td></tr>
+  <tr><td><b>freelm</b><sup class="c">[31][32]</sup></td><td>Python/JS 库 + 本地 OpenAI 兼容端点<sup class="c">[31]</sup></td><td>池化 6–9 家免费档位提供方 + 2 个无 key 兜底<sup class="c">[31][32]</sup></td><td>key 轮换、跨提供方 failover、熔断、限额感知路由、<b>对冲请求</b>（慢源与下一名赛跑）、按实测延迟排名、“今天哪些模型免费”的实时发现<sup class="c">[31][32]</sup></td><td>理念最贴近（免费档位专用），但聚焦海外提供方（Groq/Cerebras/Gemini 等），缺火山方舟、百炼、智谱等国内池；无宿主插件 UI</td></tr>
+  <tr><td><b>one-api / new-api</b><sup class="c">[7]</sup></td><td>自托管统一网关（new-api 39k stars，AGPL-3.0）<sup class="c">[7]</sup></td><td>渠道聚合 + 计费 + 多租户</td><td>路由能力强（分组/权重），重试机制基础</td><td>为“卖 token 的中转站”设计：计费、多租户、Web 控制台，与“极简、免费自用”背道而驰</td></tr>
+  <tr><td><b>gpt-load</b><sup class="c">[36][40]</sup></td><td>自托管 key 池轮询代理<sup class="c">[36]</sup></td><td>多渠道 key 池（OpenAI/Gemini/Anthropic/硅基等）分组轮询<sup class="c">[36][40]</sup></td><td>密钥级轮询与均衡</td><td>只管“key 维度”的负载均衡，不做模型择优、不做免费额度记账</td></tr>
+  <tr><td><b>Portkey AI Gateway</b><sup class="c">[24][25]</sup></td><td>开源 AI 网关（npm 可嵌）<sup class="c">[25]</sup></td><td>面向生产 API，250+ 模型统一接口<sup class="c">[24]</sup></td><td>Fallback、按 key 负载均衡、自动重试（指数退避）、超时管理、条件路由、金丝雀<sup class="c">[24][25]</sup></td><td>重生产、无免费额度概念、非插件式</td></tr>
+  <tr><td><b>LiteLLM</b><sup class="c">[6]</sup></td><td>自托管网关/代理，MIT（企业目录付费）</td><td>140+ 提供方统一 API</td><td>负载均衡 + RPM/TPM 限额 + 预算</td><td>通用网关体量大，免费池与模型质量分级的语义缺失</td></tr>
+  <tr><td><b>OmniRoute</b><sup class="c">[37]</sup></td><td>免费 AI 网关，单一端点</td><td>231+ 提供方，其中 50+ 有免费套餐<sup class="c">[37]</sup></td><td>多免费源叠加 + 自动回退可持续 $0 使用<sup class="c">[37]</sup></td><td>同为网关形态；质量分层与“优质准入”缺失</td></tr>
+  <tr><td><b>Magpie + AIHOT</b><sup class="c">[22]</sup></td><td>本地网关（管理订阅型供应商）+ 免费额度发现页<sup class="c">[22]</sup></td><td>接入 Codex、Kiro、ZCode、Qoder 等订阅额度</td><td>统一管理多供应商</td><td>面向“订阅额度”而非“免费池”；不涉及方舟/百炼</td></tr>
+</table>
+<p><b>结论：</b>无现成产品可直接采用。最接近的三个（FreeLLMAPI、freelm、Portkey）分别覆盖了本产品的三块能力，但都不满足“插件式宿主内启用 + 极小占用 + 只路由免费额度 + 优质模型准入”的组合定位。</p>
+
+<h3>1.2 问题二：有没有现成的模块 / 组件能直接用？</h3>
+<table>
+  <tr><th>能力模块</th><th>现成可复用</th><th>许可证 / 复用方式</th></tr>
+  <tr><td>OpenAI 兼容 /v1 端点外壳</td><td>FreeLLMAPI、LiteLLM、Portkey 均实现了完整协议面<sup class="c">[16][6][24]</sup></td><td>MIT（FreeLLMAPI/LiteLLM/Portkey 核心）——协议层可参考实现或直接引用<sup class="c">[18][6][24]</sup></td></tr>
+  <tr><td>429/5xx 触发的提供方级 fallback</td><td>FreeLLMAPI 的“逐请求选可用模型 + 429/5xx 转下一家”<sup class="c">[19][20]</sup>；Portkey 的可指定错误类型 fallback<sup class="c">[24][25]</sup></td><td>策略逻辑公开，可抄设计</td></tr>
+  <tr><td>每 key 速率/额度记账（RPM/RPD/TPM/TPD）</td><td>FreeLLMAPI 内置 per-key 跟踪<sup class="c">[20]</sup>；freelm 的配额持久化（跨重启记忆配额状态）<sup class="c">[31]</sup></td><td>可抄设计</td></tr>
+  <tr><td>密钥加密存储</td><td>FreeLLMAPI：AES-256-GCM 加密存于本地 SQLite<sup class="c">[20][17]</sup></td><td>可抄设计</td></tr>
+  <tr><td>对冲式 failover（hedged requests）</td><td>freelm：慢提供方与下一名并发赛跑<sup class="c">[32]</sup></td><td>可抄设计（P1 引入）</td></tr>
+  <tr><td>实测延迟排名</td><td>freelm：按测量到的延迟对提供方排名<sup class="c">[32]</sup></td><td>可抄设计</td></tr>
+  <tr><td>免费模型清单的时效性维护</td><td>“Token 羊毛党”页面对 109 款模型中的零价款做<b>每日复核</b><sup class="c">[27]</sup>；freelm 做当日免费模型实时发现<sup class="c">[31][32]</sup></td><td>可抄“每日校准”机制</td></tr>
+  <tr><td>多渠道协议适配（智谱 type16 专渠道等）</td><td>掘金教程验证了 one-api 智谱专用渠道类型与坑<sup class="c">[26]</sup>；三方中转站生态已把方舟/百炼/智谱适配成熟<sup class="c">[2][3]</sup></td><td>适配层可参考社区已踩平的坑</td></tr>
+</table>
+
+<h3>1.3 问题三：哪些功能 / 点适合借鉴（“抄袭点”清单）？</h3>
+<ol>
+  <li><b>统一 OpenAI 兼容端点</b>（抄 FreeLLMAPI / Portkey / OmniRoute）：一个 <code>http://127.0.0.1:端口/v1</code> 让任何第三方平台一键接入<sup class="c">[16][24][37]</sup>。</li>
+  <li><b>Fallback Chain（主选 + 有序替补链）</b>（抄 FreeLLMAPI）：在 Keys 页配置“模型优先级 + 备用模型”即得统一 Key<sup class="c">[21]</sup>。</li>
+  <li><b>429/5xx/超时自动切换下一家</b>（抄 FreeLLMAPI / OmniRoute 多免费源叠加）<sup class="c">[19][37]</sup>。</li>
+  <li><b>指数退避重试上限 + 可配置超时</b>（抄 Portkey：自动重试至多 5 次、指数退避防网络过载、请求超时管理）<sup class="c">[25]</sup>。</li>
+  <li><b>对冲 failover：慢源与下一名赛跑</b>（抄 freelm）——直接命中“最少时间选替补”诉求<sup class="c">[32]</sup>。</li>
+  <li><b>按实测延迟与成功率排名提供方</b>（抄 freelm）——命中“择优最稳”诉求<sup class="c">[32]</sup>。</li>
+  <li><b>每 key 免费额度/速率记账 + 状态持久化</b>（抄 FreeLLMAPI per-key RPM/RPD/TPM/TPD + freelm persist）<sup class="c">[20][31]</sup>。</li>
+  <li><b>密钥本地加密存储</b>（抄 FreeLLMAPI AES-256-GCM）<sup class="c">[20]</sup>。</li>
+  <li><b>免费模型目录每日校准</b>（抄 Token 羊毛党每日复核 + freelm 免费模型实时发现）<sup class="c">[27][32]</sup>。</li>
+  <li><b>多账号/多 key 同渠道轮询</b>（抄 gpt-load key 池轮询）<sup class="c">[36]</sup>。</li>
+  <li><b>免费池发现页/额度雷达作为面板灵感</b>（抄 AIHOT Token 羊毛页 + 赛博鸡蛋免费 API 导航）<sup class="c">[22][5]</sup>。</li>
+</ol>
+
+<h2 id="policy">二、免费池政策事实底账（产品契约的证据基础）</h2>
+<table>
+  <tr><th>平台</th><th>免费池事实（官方口径）</th><th>对本产品的含义</th></tr>
+  <tr><td><b>火山方舟</b>（火山引擎）</td><td>新用户注册系统赠送 50 万 tokens（开通模型时自动领取）<sup class="c">[10][11]</sup>；协作奖励计划二期：每日采集每模型最多 500 万 tokens 推理数据，次日发放<b>有效期 30 天</b>的等量免费资源包<sup class="c">[9][11]</sup>；免费额度主账号下共享、按模型分别计算<sup class="c">[10]</sup></td><td>“每日可续的滚动免费池”+额度有效期属性，记账模型必须支持<b>每日刷新与过期</b></td></tr>
+  <tr><td><b>阿里云百炼</b></td><td>首次开通自动发放各模型独立的新人免费额度，70+ 主流模型合计超 7000 万 tokens，单款主流模型约 100 万 token、<b>有效期 90 天</b>，仅华北2（北京）地域，需实名认证<sup class="c">[12][14][15]</sup>；<b>免费额度用完后默认自动转按量付费</b>，可开启“用完即停”开关<sup class="c">[12][13]</sup></td><td><span class="bad">扣费风险点</span>：产品必须内置“用完即停”式防护，绝不产生付费调用</td></tr>
+  <tr><td><b>智谱 BigModel</b></td><td>GLM-4.7-Flash（200K 上下文）输入/输出/缓存全免费；GLM-4.6V-Flash 视觉模型免费<sup class="c">[33]</sup>；GLM-5.3-Flash 限时五折、夜间免费畅用活动<sup class="c">[33][35]</sup>；glm-5.3 / glm-5.3-flash / <b>glm-5.3-flashx</b> / glm-5.3-flashx-legal 为官方 model code<sup class="c">[34]</sup>；新用户送 2000 万 token、GLM-4-Flash 永久免费<sup class="c">[26][30]</sup></td><td>优质模型（GLM-5.3 系）可作 Tier-1 主选；活动型免费需每日校准生效窗口</td></tr>
+  <tr><td><b>硅基流动 SiliconFlow</b></td><td>多款小模型永久免费（如 Qwen3-8B 128K、GLM-4 系列等），固定限速约 1000 RPM / 50K TPM<sup class="c">[38][41]</sup></td><td>天然的<b>兜底池</b>：永久免费 + 限速已知，适合排在替补链末端</td></tr>
+  <tr><td><b>OpenRouter</b></td><td>免费模型池 25+ 模型全免费，免费用户每天 50 次请求上限、每日刷新不累计<sup class="c">[23]</sup></td><td>海外兜底源（可选接入）</td></tr>
+</table>
+<div class="note"><b>关键事实：</b>各平台免费额度均与账号绑定、有独立有效期与刷新节奏（方舟次日发放 30 天有效包<sup class="c">[11]</sup>、百炼 90 天新人额度<sup class="c">[14]</sup>、智谱活动限时<sup class="c">[35]</sup>），且免费清单随时间漂移（某导航站对 109 款中 11 款零价款做每日复核<sup class="c">[27]</sup>）。<b>“额度台账 + 每日校准 + 过期感知”是本产品不可省的基础设施，不是增值功能。</b></div>
+
+<h2 id="prd">三、PRD 主体</h2>
+
+<h3>3.1 背景与目标</h3>
+<p><b>证据链：</b>个人开发者手中普遍持有多个平台账号的免费额度（方舟新用户 50 万 token + 每日协作奖励<sup class="c">[9][11]</sup>、百炼新人合计 7000 万+ token<sup class="c">[15]</sup>、智谱 GLM-4.7-Flash 永久免费<sup class="c">[33]</sup>、硅基流动永久免费模型<sup class="c">[38]</sup>），但它们分散在各平台、各自有 Base URL / 协议 / 额度规则，第三方平台（IDE 插件、聊天客户端、Agent 框架）一次只能填一个 API 配置，免费额度既用不充分也不可靠。现有网关类产品（§1.1）解决“统一接口”但以自托管全功能网关形态出现，且不承诺“只用免费额度”与“优质模型准入”。</p>
+<p><b>产品决策：</b>做一个宿主无关、极小占用的本地路由插件：把自己账号的方舟/百炼/智谱/硅基等免费池拉进一个 OpenAI 兼容端点，按“质量分级 + 实测健康度”择优路由，首发模型故障时以预排序替补链最少时间接续，全程不发生任何付费调用。</p>
+<p><b>可观察结果（不设虚构指标）：</b>宿主软件填一次本地端点后，其模型调用在免费额度内持续可用；单家免费源掉线/限流时，用户正在进行的请求由替补源接续完成，面板可见切换事件与各池余量。</p>
+
+<h3>3.2 产品契约</h3>
+<div class="kv">
+  <div><b>主用户</b>持有 ≥2 家平台账号免费额度的个人开发者 / 轻量 AI 工具用户</div>
+  <div><b>触发</b>在宿主软件中将 API 地址配置为本地端点（一次性）</div>
+  <div><b>核心任务</b>免费池聚合 → 择优路由 → 故障最少时间替补</div>
+  <div><b>完成证据</b>请求成功返回；切换事件与余量在面板可见</div>
+  <div><b>信任约束</b>密钥本地加密；零付费调用；零遥测</div>
+</div>
+
+<h3>3.3 范围（P0 / P1 / 排除）</h3>
+<ul>
+  <li><span class="pill p0">P0</span>接入方舟、百炼、智谱、硅基流动四源；密钥导入与加密存储；免费额度台账（每日校准）；质量分级模型目录；统一 /v1 端点（OpenAI 兼容）；主选+替补链路由；429/5xx/超时快速切换；极简状态面板；防扣费保护。</li>
+  <li><span class="pill p1">P1</span>对冲式并发替补（抄 freelm hedged failover<sup class="c">[32]</sup>）；多账号同渠道 key 池轮询（抄 gpt-load<sup class="c">[36]</sup>）；OpenRouter 等海外兜底源；免费池发现页（额度雷达）；宿主专属插件壳（如 IDE 侧边栏）。</li>
+  <li><span class="pill tbd">排除</span>计费/充值/卖 token（one-api/new-api 的核心，明确不做<sup class="c">[7]</sup>）；多租户与团队；企业 SSO；用量分析平台集成；付费模型路由。</li>
+</ul>
+
+<h3>3.4 核心对象与状态</h3>
+<table>
+  <tr><th>对象</th><th>关键字段</th><th>状态机</th></tr>
+  <tr><td>免费源（Provider）</td><td>平台类型、密钥（加密）、免费额度台账（余量/刷新节奏/有效期）、实测健康度（EWMA 首字节延迟、近因成功率）</td><td><code>可用 → 冷却</code>（触发切换后，按平台限速参数冷却）<code>→ 可用</code>；<code>可用 → 耗尽</code>（台账判定额度不足）<code>→ 次日校准后可用/停用</code>；<code>任意 → 停用</code>（用户手动或密钥失效）</td></tr>
+  <tr><td>池中模型（PoolModel）</td><td>统一模型名（别名）、目标平台的真实 model code（如 <code>glm-5.3-flash</code>/<code>glm-5.3-flashx</code><sup class="c">[34]</sup>）、质量层级（T1/T2/黑名单）、所属免费源</td><td><code>启用 / 禁用</code>；黑名单模型默认不进入路由</td></tr>
+  <tr><td>路由请求（RouteCall）</td><td>入站统一模型名、选中链（主选→替补1→替补n）、结果与切换记录</td><td><code>主选成功</code>（零切换）/ <code>切换成功</code>（记录切换原因码）/ <code>全链失败</code>（返回聚合错误）</td></tr>
+</table>
+
+<h3>3.5 功能需求（FR）</h3>
+
+<div class="fr"><h4>FR-01 免费源接入（Source Adapter）</h4>
+  <b>目的：</b>用户把自有账号的免费池拉进系统。<br>
+  <b>触发：</b>面板“添加免费源”，选择平台 → 粘贴该平台 API Key。<br>
+  <b>处理规则：</b>① 连通性验证后，自动拉取该账号<b>可用免费模型清单与免费额度初值</b>（方舟 50 万新户包+协作奖励口径<sup class="c">[9][10]</sup>；百炼 70+ 模型新人额度口径<sup class="c">[12][15]</sup>；智谱/硅基永久免费模型口径<sup class="c">[33][38]</sup>）；② 密钥以本地加密方式存储（借鉴 FreeLLMAPI 的 AES-256-GCM 实践<sup class="c">[20]</sup>）；③ 接入即内置该平台的限速与额度刷新参数（如方舟次日发放 30 天有效包<sup class="c">[11]</sup>、硅基 1000 RPM/50K TPM<sup class="c">[41]</sup>）。<br>
+  <b>结果：</b>源卡片显示“N 个免费模型 / 额度 X tokens / 下次刷新时间”。<br>
+  <b>异常：</b>密钥无效 → 明确错误不落库；平台接口不可达 → 源标记“待校准”，不阻塞其他源接入。</div>
+
+<div class="fr"><h4>FR-02 质量分级模型目录（Quality-Tier Catalog）</h4>
+  <b>目的：</b>落实“优质模型优先、差不选用”。<br>
+  <b>处理规则：</b>内置分级目录（P0 以官方口径维护）：<b>T1 优质</b>——如智谱 GLM-5.3 / GLM-5.3-Flash / glm-5.3-flashx<sup class="c">[34]</sup>、百炼 qwen 旗舰系<sup class="c">[12][15]</sup>、方舟 Doubao/Seed 系<sup class="c">[9]</sup>；<b>T2 均衡兜底</b>——智谱 GLM-4.7-Flash（永久免费<sup class="c">[33]</sup>）、硅基 Qwen3-8B 等永久免费款<sup class="c">[38][41]</sup>；<b>黑名单</b>——质量明显落后的模型默认不启用。用户可自定义调整层级与黑名单。<br>
+  <b>结果：</b>目录与各源实际可用免费模型求交后生成“可路由池”，面板按层级排序展示。<br>
+  <b>异常：</b>源不提供任何 T1/T2 模型 → 该源提示“无合格免费模型”，不参与路由。</div>
+
+<div class="fr"><h4>FR-03 择优路由引擎（Best-Pick Router）</h4>
+  <b>目的：</b>每个请求选“当前最优、最稳”的源与模型。<br>
+  <b>触发：</b>宿主软件向本地端点发起调用。<br>
+  <b>处理规则：</b>对可路由池中每一候选计算综合分 = 质量层级（硬门槛：仅 T1 参与“择优”，T2 仅作替补链末端与兜底）+ 实测健康度（EWMA 首字节延迟、近因成功率，借鉴 freelm 实测延迟排名<sup class="c">[32]</sup>）+ 台账额度余量（不足安全边际即降位）。得分最高者为<b>主选</b>，其余按分值降序生成<b>替补链</b>（借鉴 FreeLLMAPI Fallback Chain<sup class="c">[21]</sup>）。入站模型名为 <code>auto</code> 时按上述全池择优；为具体模型名（如 <code>glm-5.3-flashx</code><sup class="c">[34]</sup>）时在该模型的多源之间择优。<br>
+  <b>结果：</b>请求被转发至主选源；选中链写入请求上下文。<br>
+  <b>状态变化：</b>每次调用回写该源的延迟/成功率样本与本地 token 台账。</div>
+
+<div class="fr"><h4>FR-04 快速替补（Failover）</h4>
+  <b>目的：</b>首发模型掉线时“最少时间”接续。<br>
+  <b>触发条件（任一）：</b>连接失败；HTTP 429/5xx；首字节超时（阈值按源配置，默认 <span class="tbd">[TBD 数值待实测校准]</span>）；流式响应中断且未产出内容。<br>
+  <b>处理规则：</b>① 触发后<b>立即</b>按替补链发下一名（不等待同源重试）——借鉴 FreeLLMAPI 的 429/5xx 逐请求切换<sup class="c">[19]</sup>；② 若错误为可重试瞬态（网络抖动）且首名已产出部分流，则下一名<b>接管重发</b>；③ 源进入冷却态，冷却时长按平台限速参数；④ 同一请求全链尝试后仍失败 → 返回聚合错误与“已尝试链”。指数退避仅在“无替补可用”时对唯一源使用（借鉴 Portkey 退避实践<sup class="c">[25]</sup>）。<br>
+  <b>结果：</b>用户请求由替补接续完成；切换事件（原因码+耗时）写入面板日志。<br>
+  <b>异常：</b>全链耗尽 → 明确错误码 + 面板高亮“全池不可用”。</div>
+
+<div class="fr"><h4>FR-05 免费额度台账与每日校准（Quota Ledger）</h4>
+  <b>目的：</b>知道每个池还剩多少、什么时候刷新。<br>
+  <b>处理规则：</b>① 本地按请求回记 token 消耗；② 每日一次与平台实际口径校准（借鉴 Token 羊毛党的每日复核机制<sup class="c">[27]</sup>与 freelm 的配额状态持久化<sup class="c">[31]</sup>）；③ 台账建模额度三元属性：余量、刷新节奏（方舟每日滚动<sup class="c">[11]</sup>、OpenRouter 每日 50 次<sup class="c">[23]</sup>）、有效期（方舟 30 天包<sup class="c">[11]</sup>、百炼 90 天<sup class="c">[14]</sup>）；④ 余量低于安全边际 → 源降位至替补链末端；耗尽 → 置 <code>耗尽</code> 并在下一刷新点自动复活。<br>
+  <b>结果：</b>面板实时余量条 + “今日已切换 N 次”。</div>
+
+<div class="fr"><h4>FR-06 防扣费保护（付费即停原则）</h4>
+  <b>目的：</b>绝不发生任何付费调用。<span class="bad">本 FR 为资金安全红线。</span><br>
+  <b>处理规则：</b>① 路由候选集<b>仅含免费额度覆盖的调用</b>：台账判定该请求预计 token 超出剩余免费额度时，不向该源发起调用（宁可切换/降速）；② 针对百炼“免费额度用完默认自动转按量付费”的平台特性<sup class="c">[12][13]</sup>：接入时检测账号“用完即停”开关状态，未开启时强提示并默认将该源置为“仅免费模式”（本地台账强制拦截），用户显式确认后才允许放开；③ 任何 4xx 计费类错误（如额度外调用被拒）视为源配置异常，转 <code>停用</code> 待人工确认。<br>
+  <b>结果：</b>用户资金零风险；面板出现“拦截 N 次付费风险调用”计数。</div>
+
+<div class="fr"><h4>FR-07 统一端点与插件形态（Host Integration）</h4>
+  <b>目的：</b>第三方平台“作为插件快速启用其免费模型池”。<br>
+  <b>处理规则：</b>① 核心为宿主无关的本地回环 OpenAI 兼容端点（<code>127.0.0.1:可配端口/v1</code>，OpenAI SDK 兼容——此为社区充分验证的接入形态<sup class="c">[16][24][37]</sup>）；② 任何支持自定义 baseURL 的宿主（IDE 插件、聊天客户端、Agent 框架）填端点+统一密钥即可启用；③ 在首发宿主软件内提供插件壳：安装后引导完成 FR-01 接入并自动写入宿主的 API 配置（免手动复制）。<br>
+  <b>占用目标（定性）：</b>常驻内存与安装体量对齐“极简”定位，低于通用网关方案（如 Docker 网关类<sup class="c">[21]</sup>），具体数值 <span class="tbd">[TBD 实测后标定]</span>；后台仅在请求与每日校准时联网。<br>
+  <b>异常：</b>端口占用 → 自动换端口并提示；宿主不支持自定义 baseURL → 提供本地代理指引文档。</div>
+
+<div class="fr"><h4>FR-08 极简面板（Minimal Console）</h4>
+  <b>目的：</b>一屏看懂“谁在干活、还剩多少、切了几次”。<br>
+  <b>布局：</b>① 池状态卡（每源：余量条/状态/健康度）；② 最近切换事件流（时间、主选→替补、原因码、切换耗时）；③ 一键“暂停某源 / 全部恢复”。不做计费、不做多租户控制台（对齐与 one-api/new-api 的定位区隔<sup class="c">[7]</sup>）。<br>
+  <b>异常：</b>每日校准失败 → 卡片角标提示“数据为本地估算”。</div>
+
+<h3>3.6 共享规则（唯一权威定义）</h3>
+<table>
+  <tr><th>规则</th><th>定义</th></tr>
+  <tr><td>健康度</td><td>EWMA 首字节延迟 × 近 24h 请求成功率加权；无样本的新源给定中性初值，前 N 次请求降权观察 <span class="tbd">[TBD N]</span></td></tr>
+  <tr><td>切换时间目标</td><td>触发条件命中到替补请求发出之间引入的系统开销应趋近于零（预连接、预排序）；端到端切换耗时在面板逐次记录，用于回归校准 <span class="tbd">[TBD 目标值待实测]</span></td></tr>
+  <tr><td>安全边际</td><td>台账余量 − 预计单次消耗 &lt; 边际值即降位；边际值默认 = 该模型单次典型输出上限 <span class="tbd">[TBD]</span></td></tr>
+  <tr><td>每日校准时刻</td><td>每源按其平台刷新节奏的边界执行（方舟次日发放<sup class="c">[11]</sup>、OpenRouter每日刷新<sup class="c">[23]</sup>）；校准不阻塞在途请求</td></tr>
+  <tr><td>密钥安全</td><td>本地加密存储；面板默认脱敏展示；导出需显式确认；零遥测、数据不出本机</td></tr>
+</table>
+
+<h3>3.7 假设与开放问题</h3>
+<ul>
+  <li><span class="pill as">假设</span>“首发宿主软件”指用户当前构建/运营的第三方平台；因核心为宿主无关端点，宿主选择不改变 P0 功能集（FR-07 ②），仅影响插件壳的 P1 优先级。</li>
+  <li><span class="pill as">假设</span>各平台免费额度查询能力存在接口或可由官方文档口径初始化台账；若某平台无查询接口，则该源以“本地计数 + 每日对账”估算并标注精度。</li>
+  <li><span class="pill tbd">TBD</span>首字节超时阈值、冷却时长、占用（内存/体积）数值目标：需在真实网络环境实测后标定，不在本文档虚构。</li>
+  <li><span class="pill tbd">TBD</span>方舟“协作奖励计划”要求授权接入点等平台侧动作（如首次授权模型参与计划<sup class="c">[11]</sup>）在产品内的引导方式。</li>
+</ul>
+
+<h2 id="refs">四、参考来源</h2>
+<ol class="refs">
+<li>UU AI Hub：2026 AI API 免费额度终极指南 — https://www.uuaihub.com/blog/free-ai-api-guide-2026</li>
+<li>EggStriker.AI：143家AI API中转站全景对比 — https://www.eggstriker.com/ai-api</li>
+<li>apimodels.app：2026大模型API聚合平台推荐 — https://apimodels.app/zh/blog/llm-api-aggregators-china-2026</li>
+<li>阿里云开发者社区：百炼大模型 API 指南（免费Token领取） — https://developer.aliyun.com/article/1775139</li>
+<li>赛博鸡蛋：免费 AI API 汇总与接口导航 — https://jidan.si/deals/free-api</li>
+<li>LiteLLM 官网 — https://www.litellm.ai/</li>
+<li>X-CMD：new-api 统一 AI 资产网关对比 — https://cn.x-cmd.com/install/new-api/</li>
+<li>Geekflare：8 Best Open Source LLM Gateways — https://geekflare.com/open-source/llm-gateway/</li>
+<li>火山引擎：火山方舟产品页（协作奖励每日500万Tokens） — https://www.volcengine.com/product/ark/</li>
+<li>火山方舟文档：免费推理额度 — https://ark.volcengine.com/region:cn-beijing/docs/free-inference-quota</li>
+<li>火山方舟文档：协作奖励计划（次日发放30天有效包） — https://docs.volcengine.com/docs/82379/1391869</li>
+<li>阿里云帮助中心：百炼新人免费额度及用完即停规则 — https://help.aliyun.com/zh/model-studio/new-free-quota</li>
+<li>Alibaba Cloud Docs：Free quota for new users — https://docs.bailian.console.aliyun.com/en/model-studio/new-free-quota</li>
+<li>阿里云开发者社区：百炼平台功能说明（每模型约100万Token/90天） — https://developer.aliyun.com/article/1790421</li>
+<li>阿里云开发者社区：百炼免费额度申领指南（70+模型超7000万Token） — https://developer.aliyun.com/article/1762121</li>
+<li>前端进阶之旅：FreeLLMAPI 聚合34家免费LLM网关速览 — https://feinterview.poetries.top/ai-monitor/news/tashfeenahmed-freellmapi</li>
+<li>AIToolScan：FreeLLMAPI（34 providers / 635 endpoints） — https://www.aitoolscan.com/tools/FreeLLMAPI</li>
+<li>CoddyKit Blog：FreeLLMAPI（22.4k stars / 74亿token/月） — https://www.coddykit.com/blog/freellmapi-the-open-source-tool-with-22-400-github-stars-that-gives-you-7-4-bill-513040</li>
+<li>fornewchallenge（tistory）：FreeLLMAPI（SQLite加密存储/429·5xx切换/MIT） — https://fornewchallenge.tistory.com/entry/%F0%9F%86%93-FreeLLMAPI-34%EA%B0%9C-%EB%AC%B4%EB%A3%8C-%EC%A0%9C%EA%B3%B5%EC%9E%90%EB%A5%BC-%ED%95%98%EB%82%98%EC%9D%98-v1%EB%A1%9C-%EB%AC%B6%EB%8A%94-36%EB%A7%8C-%EC%8A%A4%ED%83%80</li>
+<li>EveryDev.ai：FreeLLMAPI（6种路由策略/per-key速率跟踪/AES-256-GCM） — https://www.everydev.ai/tools/freellmapi</li>
+<li>头条（前端Hardy）：GitHub 25.4K Star FreeLLMAPI（Fallback Chain配置） — https://m.toutiao.com/group/7684214447216394803/</li>
+<li>人人都是产品经理/头条：Magpie + AIHOT Token 自由组合 — https://m.toutiao.com/group/7708572280955994659/</li>
+<li>头条（Nas玩机干货堂）：OpenRouter 免费模型池（每日50次） — https://m.toutiao.com/group/7640659479922557480/</li>
+<li>Portkey Docs：AI Gateway（Fallbacks/Load Balancing/Retries） — https://portkey.ai/docs/product/ai-gateway</li>
+<li>npm：@portkey-ai/gateway（指数退避重试/超时管理） — https://www.npmjs.com/package/@portkey-ai/gateway</li>
+<li>掘金：0成本聚合4家免费大模型API统一网关教程（智谱type16坑） — https://juejin.cn/post/7644895369143517225</li>
+<li>Token 羊毛党：免费模型接口每日复核 — https://token.pencilai.top/</li>
+<li>腾讯云开发者社区：智谱 GLM-5.3-Flash 发布，Cline 免费用 — https://cloud.tencent.com/developer/article/2733330</li>
+<li>智谱官网新闻：GLM-4.7-Flash 免费上线（替代 GLM-4.5-Flash） — https://www.zhipuai.cn/zh/news/148</li>
+<li>iGetoken：2026 全网 AI 大模型免费 Token 白嫖指南 — https://igettoken.com/</li>
+<li>PyPI：freelm（key轮换/跨源failover/配额持久化/实时免费模型发现） — https://pypi.org/project/freelm/0.5.2/</li>
+<li>Shahriar Labs：freelm（对冲failover/延迟排名/9家免费源） — https://shahriarlabs.com/products/freelm/</li>
+<li>智谱 BigModel 定价页（GLM-4.7-Flash 输入输出缓存全免费；GLM-5.3-Flash 限时五折） — https://bigmodel.cn/pricing</li>
+<li>智谱文档：GLM-5.3-Flash（model code 含 glm-5.3-flashx） — https://docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash.md</li>
+<li>36氪快讯：智谱 GLM-5.3-Flash 夜间免费畅用 — https://36kr.com/newsflashes/3968315328541184</li>
+<li>掘金：GPT-Load 智能密钥轮询多渠道代理 — https://juejin.cn/post/7533503751006208000</li>
+<li>掘金：OmniRoute 免费 AI 网关（231+ providers / 50+ 免费） — https://juejin.cn/post/7657560105180921907</li>
+<li>SiliconFlow 定价页（多款模型永久免费） — https://siliconflow.cn/pricing</li>
+<li>头条（AI进行时）：24.3k 开源网关（90+免费额度/18种路由策略） — https://m.toutiao.com/group/7665709814567207430/</li>
+<li>掘金：3k Star 开源项目（Key池轮询接入 Claude Code） — https://juejin.cn/post/7534920535370268723</li>
+<li>Penny-Pincher Provider：SiliconFlow 免费档（1000 RPM/50K TPM） — https://tiennm99.github.io/penny-pincher-provider/</li>
+</ol>
+
+</div>
+</body>
+</html>
