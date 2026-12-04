@@ -5,7 +5,7 @@
 
 ## 0. GitHub 与跨机交接（2026-12-04 新增）
 
-- **远程仓库**：GitHub 私有仓库 `freepool-router`，内容 = 全部源码（src/）+ 测试（test/）+ 文档（HANDOFF.md、使用说明文档.md、freepool-router-prd.html）+ package.json/tsconfig.json；`.gitignore` 排除 `node_modules/`、`dist/`、`data/`、`.screenshots/`、`*.zip`。
+- **远程仓库**：GitHub 私有仓库 `https://github.com/superwangying/freepool-router`（分支 main），内容 = 全部源码（src/）+ 测试（test/）+ 文档（HANDOFF.md、使用说明文档.md、freepool-router-prd.html）+ package.json/tsconfig.json；`.gitignore` 排除 `node_modules/`、`dist/`、`data/`、`.screenshots/`、`*.zip`。**推送时 git 需走系统代理**：`git -c http.proxy=http://127.0.0.1:3067 push`（家里机按实际代理调整）。
 - **本机压缩包**：`freerouter-handoff-20261204.zip`（项目根目录）= **全量快照（含 data/ 与 node_modules/）**，公司→家里机离线交接用，与 GitHub 内容一致且多出运行时数据。
 - **家里机开工步骤**：
   1. 解压 zip 到任意目录（或 `git clone` + 手工补 `data/`——**没有 data/ 的 master.key，已落库密钥无法解密**，因此家里机务必用 zip 恢复 data/）。
