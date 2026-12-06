@@ -16,6 +16,7 @@ import { modelscopeAdapter } from './modelscope.js';
 import { sensenovaAdapter } from './sensenova.js';
 import { opencodeAdapter } from './opencode.js';
 import { stepfunAdapter } from './stepfun.js';
+import { qiniuAdapter } from './qiniu.js';
 import { mockAdapter } from './mock.js';
 
 const registry = new Map<ProviderType, ProviderAdapter>([
@@ -32,6 +33,7 @@ const registry = new Map<ProviderType, ProviderAdapter>([
   ['sensenova', sensenovaAdapter],
   ['opencode', opencodeAdapter],
   ['stepfun', stepfunAdapter],
+  ['qiniu', qiniuAdapter],
   ['mock', mockAdapter],
 ]);
 

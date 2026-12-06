@@ -85,6 +85,7 @@ export const panelHtml = `<!DOCTYPE html>
       <option value="sensenova">商汤日日新 Token Plan</option>
       <option value="opencode">OpenCode Zen</option>
       <option value="stepfun">阶跃星辰 StepFun</option>
+      <option value="qiniu">七牛云 AI 推理</option>
       <option value="mock">Mock 仿真源</option>
     </select>
     <input name="name" placeholder="备注名（可选）">

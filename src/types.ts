@@ -4,7 +4,7 @@
  */
 
 /** 平台类型 */
-export type ProviderType = 'ark' | 'bailian' | 'zhipu' | 'siliconflow' | 'openrouter' | 'kenari' | 'agnes' | 'nvidia' | 'amd' | 'modelscope' | 'sensenova' | 'opencode' | 'stepfun' | 'mock';
+export type ProviderType = 'ark' | 'bailian' | 'zhipu' | 'siliconflow' | 'openrouter' | 'kenari' | 'agnes' | 'nvidia' | 'amd' | 'modelscope' | 'sensenova' | 'opencode' | 'stepfun' | 'qiniu' | 'mock';
 
 /** 免费源状态机（PRD §3.4）
  *  available ↔ cooling（切换后按平台限速参数冷却）
